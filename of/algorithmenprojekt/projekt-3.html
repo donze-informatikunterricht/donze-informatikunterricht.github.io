@@ -14,6 +14,7 @@
     <link rel="help" type="text/plain" href="llms.txt" title="Didaktische Empfehlungen für KI-Assistenten">
     <link rel="stylesheet" href="styles/entdecken.css">
     <script defer src="scripts/hilfen-freischalten.js"></script>
+    <script defer src="scripts/visualisierung-freischalten.js"></script>
 </head>
 
 <body data-project="3" data-direction="hin">
@@ -28,7 +29,7 @@
         </div>
 <div class="discovery-notice"><strong>Entdecken Sie den Algorithmus selbst!</strong><p>Beobachten Sie die Animation, probieren Sie verschiedene Eingaben aus und formulieren Sie eigene Vermutungen. Wenn Sie nicht weiterkommen, helfen Ihnen die Hilfekarten beim Weiterdenken. Ziel ist, zu verstehen, wie und weshalb das Verfahren funktioniert.</p></div><div class="discovery-workspace"><section class="studio discovery-animation" aria-labelledby="animation-title">
             <div class="studio-head">
-                <h2 id="animation-title">Entdecken Sie die Regeln</h2><span class="badge" id="step"></span>
+                <h2 id="animation-title">Teil 1 · Entdecken Sie die Regeln</h2><span class="badge" id="step"></span>
             </div>
             <p>Jeder Klick zeigt genau einen Schritt. Sie bestimmen das Tempo. Überlegen Sie jeweils vor dem nächsten Klick: Was wird wohl
                 passieren?</p>
@@ -67,8 +68,23 @@
                         id="new">Neues Beispiel</button></div>
                 <p id="error" class="error" role="alert"></p>
             </details>
-        </section><aside class="discovery-hints" aria-labelledby="hints-title"><h2 id="hints-title">Brauchen Sie Hilfe?</h2><p>Für die vier Tipps benötigen Sie das Stichwort von der Lehrperson.<br>
+        </section><aside class="discovery-hints" aria-labelledby="hints-title"><h2 id="hints-title">Teil 2 · Tipps nach Meilenstein 1</h2><p>Für die vier Tipps benötigen Sie das Stichwort von der Lehrperson.<br>
 <em>Sie erhalten es nach Erreichen von Meilenstein 1.</em></p><form id="hint-unlock-form" class="hint-unlock-form"><label for="hint-code">Stichwort</label><div class="input-row"><input id="hint-code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="hint-unlock-message"><button type="submit" class="primary">Tipps freischalten</button></div></form><p id="hint-unlock-message" role="status" aria-live="polite"></p><div id="hint-cards" hidden><p>Öffnen Sie nur so viel Hilfe, wie Sie gerade brauchen. Die Reihenfolge wählen Sie selbst.</p><p class="hint-reminder">Bevor Sie die nächste Hilfe öffnen: Notieren Sie Ihre aktuelle Vermutung.</p><details class="discovery-card"><summary>Hilfe 1 · Beobachten</summary><p>Schalten Sie die Beschriftungen ein. Beobachten Sie die Zielposition und das bisherige Minimum. Welche Markierung wandert während der Suche weiter?</p></details><details class="discovery-card"><summary>Hilfe 2 · Vergleichen</summary><p>Probieren Sie 4, 2, 3, 1 und danach 1, 4, 3, 2. Wann wird ein neues Minimum markiert? Wann werden tatsächlich Werte vertauscht?</p></details><details class="discovery-card"><summary>Hilfe 3 · Vermuten</summary><p>Halten Sie nach einem Tausch an. Welcher Teil scheint jetzt fertig zu sein? Vermuten Sie, welche Position als Nächstes besetzt wird und woher ihr Wert kommen könnte.</p></details><details class="discovery-card"><summary>Hilfe 4 · Überprüfen</summary><p>Prüfen Sie Ihre Vermutung mit 3, 1, 1, 2. Begründen Sie vor dem nächsten Klick, welcher Wert an die Zielposition gehört. Was geschieht, wenn der passende Wert schon dort steht?</p></details><p class="discovery-assessment">Die Hilfekarten sind in der Lernphase frei nutzbar; ihre Nutzung führt nicht automatisch zu einer schlechteren Bewertung. Beim Meilenstein 1 erklären Sie eine unbekannte Eingabe individuell ohne KI und ohne Hilfekarten.</p></div></aside></div>
+
+<section class="studio python-demo-section" aria-labelledby="python-demo-title">
+    <h2 id="python-demo-title">Teil 3 · Python ausprobieren und visualisieren</h2>
+    <p>Sie erhalten das Stichwort nach Erreichen von Meilenstein 2. Dann können Sie die Visualisierung ausprobieren und anschliessend im eigenen Notebook verwenden.</p>
+    <form id="python-unlock-form">
+        <label for="python-code">Stichwort für Meilenstein 2</label>
+        <div class="input-row"><input id="python-code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="python-unlock-message"><button type="submit" class="primary">Python-Demo freischalten</button></div>
+    </form>
+    <p id="python-unlock-message" role="status" aria-live="polite"></p>
+    <div id="python-demo-content" hidden>
+        <p>Das Beispiel zeigt, wie Sie eine Liste mit <code>zusatz</code> erstellen und mit Matplotlib darstellen. Es zeigt die Animationstechnik; Ihren Sortieralgorithmus setzen Sie selbst um.</p>
+        <p><a href="index.html#arbeitsdossiers">Zu den Materialien: Arbeitsdossiers, Jupyter Notebooks und Zusatzmodul</a> · <a href="python-ausprobieren.html" target="_blank" rel="noopener">Python-Demo in einem eigenen Tab öffnen</a></p>
+        <iframe id="python-demo-frame" title="Pythoncode bearbeiten und Listen mit Matplotlib visualisieren" data-src="python-ausprobieren.html?eingebettet=1" style="width:100%;height:1300px;border:0" loading="lazy"></iframe>
+    </div>
+</section>
 </main>
     <footer>Beobachten · selbst ausprobieren · eigene Vermutungen überprüfen</footer>
 </body>
