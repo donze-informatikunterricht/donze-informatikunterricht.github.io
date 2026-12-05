@@ -8,6 +8,26 @@
 <style>
 .playground{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem;margin:2rem 0} .panel{min-width:0;border:1px solid #cbd5e1;border-radius:12px;padding:1.25rem;background:white;color:#172b40} textarea{box-sizing:border-box;width:100%;min-height:390px;padding:1rem;font:16px/1.6 ui-monospace,monospace;tab-size:4;background:#f4f7fb;color:#172b40;border:1px solid #8294aa;border-radius:6px;resize:vertical} .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem} button{font:inherit;padding:.6rem 1rem;border:1px solid #385c80;border-radius:6px;background:#edf3fa;color:#172b40;cursor:pointer} button.primary{background:#234e76;color:white} button:disabled{opacity:.5;cursor:default} :focus-visible{outline:3px solid #d47b16;outline-offset:3px} #chart{min-height:260px;background:white} #chart img{display:block;width:100%;height:auto} #output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;background:#f4f7fb;min-height:3rem;padding:.8rem} #status{min-height:1.6em} .hint{font-size:1rem;color:#40576c} @media(max-width:850px){.playground{grid-template-columns:1fr}}
 .embedded-demo header{display:none}.embedded-demo main{padding:12px}.embedded-demo h1{font-size:2rem}
+
+/* CodeMirror uses the same light surface and typography as the textarea. */
+.panel .CodeMirror{box-sizing:border-box;width:100%;height:390px;border:1px solid #8294aa;border-radius:6px;font:16px/1.6 ui-monospace,monospace;background:#f4f7fb;color:#172b40}
+.panel .CodeMirror-scroll{min-height:390px}
+.panel .CodeMirror-lines{padding:16px 0}
+.panel .CodeMirror-gutters{background:#edf3fa;border-right:1px solid #cbd5e1}
+.panel .CodeMirror-linenumber{color:#53677c}
+.panel .CodeMirror-focused{outline:3px solid #d47b16;outline-offset:3px}
+.panel .cm-keyword{color:#753c96;font-weight:600}
+.panel .cm-string,.panel .cm-string-2{color:#27643a}
+.panel .cm-number,.panel .cm-atom{color:#995018}
+.panel .cm-comment{color:#526777;font-style:italic}
+.panel .cm-def,.panel .cm-builtin{color:#205c91}
+.panel .cm-operator{color:#62466e}
+.panel .CodeMirror-matchingbracket{color:#173d28!important;background:#d3eadb;outline:1px solid #438159}
+.panel .CodeMirror-nonmatchingbracket{color:#a51f2d!important;background:#fbe2e5}
+
+.demo-controls{margin:1rem 0 .75rem}
+.demo-controls label{display:block;margin-bottom:.4rem}
+.demo-controls select{box-sizing:border-box;width:100%;max-width:100%;padding:.6rem;font:inherit;border:1px solid #8294aa;border-radius:6px;background:white;color:#172b40}
 </style>
 </head>
 <body>
@@ -23,7 +43,23 @@ if (new URLSearchParams(location.search).get('eingebettet') === '1') {
 <p class="lead">Ändern Sie den Pythoncode und führen Sie ihn hier aus. Das Beispiel nimmt jeweils den ersten Wert aus der Liste und hängt ihn hinten wieder an.</p>
 <p>Starten Sie das Beispiel. Ändern Sie danach die Listenlänge, die Anordnung oder die Wartezeit und beobachten Sie die Wirkung.</p>
 <div class="playground">
-<section class="panel"><h2>Pythoncode</h2><label for="code">Ihr Programm</label>
+<section class="panel">
+<h2>Pythoncode</h2>
+<p id="editor-help" class="hint">Der Code ist frei bearbeitbar. Jeder Start beginnt mit einer frischen Python-Umgebung.</p>
+<div class="demo-controls"><label for="demo-select">Demo auswählen</label>
+<select id="demo-select" aria-label="Demo auswählen" aria-describedby="demo-help">
+<option value="allgemein">Demo Visualisierung allgemein</option>
+<option value="suche">Demo Visualisierung Suchen</option>
+<option value="sortieren">Demo Visualisierung Sortieren</option>
+<option value="merge">Demo Visualisierung Flachdrücken</option>
+<option value="stellen">Demo Zahlensysteme · Binär → Dezimal</option>
+<option value="dezimal-binaer">Demo Zahlensysteme · Dezimal → Binär</option>
+</select>
+</div>
+<div class="actions"><button id="run" class="primary">Python starten</button><button id="stop" disabled>Stoppen</button><button id="reset">Beispiel zurücksetzen</button></div>
+<p id="status" role="status">Bereit. Python wird beim ersten Start geladen.</p>
+<p id="demo-help" class="hint">Beim Wechsel wird das gewählte Beispiel geladen. Ihre Codeänderungen bleiben bis zum Neuladen der Seite für jede Demo erhalten.</p>
+<label for="code">Ihr Programm</label>
 <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="editor-help">
 import zusatz
 
@@ -43,9 +79,7 @@ for schritt in range(len(liste)):
 print("Liste am Ende:", liste)
 </textarea>
 <p class="hint"><code>liste_erstellen(8, "zufaellig")</code> erzeugt acht Werte. Weitere Anordnungen: <code>"aufsteigend"</code>, <code>"absteigend"</code> und <code>"wiederholend"</code>. Verwenden Sie für die Darstellung eine kleine Liste.</p>
-<p id="editor-help" class="hint">Der Code ist frei bearbeitbar. Jeder Start beginnt mit einer frischen Python-Umgebung.</p>
-<div class="actions"><button id="run" class="primary">Python starten</button><button id="stop" disabled>Stoppen</button><button id="reset">Beispiel zurücksetzen</button></div>
-<p id="status" role="status">Bereit. Python wird beim ersten Start geladen.</p>
+
 </section>
 <section class="panel"><h2>Visualisierung</h2><div id="chart" role="img" aria-label="Noch keine Liste dargestellt"></div><p id="values" class="hint"></p><h3>Ausgabe und Fehlermeldungen</h3><pre id="output" tabindex="0" aria-label="Python-Ausgabe"></pre></section>
 </div>
@@ -256,31 +290,103 @@ sys.modules["zusatz"] = zusatz
 </script>
 <script>
 const editor = document.querySelector('#code');
-
-const searchDemo = new URLSearchParams(location.search).get('suche') === '1';
-if (searchDemo) {
-    document.title = 'Python ausprobieren · Suche visualisieren';
-    document.querySelector('h1').textContent = 'Eine Suche sichtbar machen';
-    document.querySelector('.lead').textContent = 'Probieren Sie die Suchdarstellung mit zusatz.liste_darstellen_suche aus. Die Beispielzustände sind von Hand gesetzt und zeigen keinen fertigen Suchalgorithmus.';
-    document.querySelector('.lead + p').textContent = 'Ändern Sie links, rechts und gefunden. Beobachten Sie den Suchbereich, die markierte Mitte und die rote Fundposition. Die Liste muss aufsteigend geordnet sein.';
-    editor.value = "import zusatz\n\nliste = zusatz.liste_erstellen(9, \"aufsteigend\")\n\n# Beispielzustände für die Darstellung, kein Suchalgorithmus.\nzusatz.liste_darstellen_suche(\n    liste, links=0, rechts=8, suchbereich=True,\n    titel=\"Der ganze Suchbereich\", sekunden_warten=1\n)\n\nzusatz.liste_darstellen_suche(\n    liste, links=5, rechts=8, suchbereich=True,\n    titel=\"Ein kleinerer Suchbereich\", sekunden_warten=1\n)\n\nzusatz.liste_darstellen_suche(\n    liste, links=5, rechts=8, suchbereich=True, gefunden=6,\n    titel=\"Eine Fundposition markieren\", sekunden_warten=1\n)\n";
-    const hints = document.querySelectorAll('main > details');
-    hints[0].innerHTML = '<summary>Wie verwende ich das für meine Suche?</summary><p>Rufen Sie <code>zusatz.liste_darstellen_suche</code> mit den aktuellen Grenzen Ihrer eigenen Suche auf. <code>suchbereich=True</code> zeigt den betrachteten Bereich und seine Mitte; <code>gefunden</code> markiert eine Fundposition rot. Ohne Treffer lassen Sie diesen Parameter bei <code>-1</code>. Die Darstellung verändert Ihre Liste nicht.</p>';
+let codeEditor = null;
+function getCode() { return codeEditor ? codeEditor.getValue() : editor.value; }
+function setCode(code) {
+    editor.value = code;
+    if (codeEditor) {
+        codeEditor.setValue(code);
+        codeEditor.clearHistory();
+    }
 }
-
-
-const demoVariants = {"merge": {"title": "Teillisten sichtbar machen", "lead": "Probieren Sie zusatz.liste_flach_darstellen mit Listen von Listen aus. Die Darstellung fasst die Werte zusammen; die Grenzen der Teillisten sind nur in der Textausgabe sichtbar.", "task": "Ändern Sie die Teillisten oder die Wartezeit. Die Beispielzustände sind von Hand gesetzt und geben keinen Merge-Sort-Algorithmus vor.", "code": "import zusatz\n\nliste = zusatz.liste_erstellen(6, \"zufaellig\")\nteillisten = []\nfor wert in liste:\n    teillisten.append([wert])\n\nprint(\"Teillisten:\", teillisten)\nzusatz.liste_flach_darstellen(\n    teillisten, titel=\"Einzellisten\", sekunden_warten=1\n)\n\n# Ein weiterer Beispielzustand, kein Sortieralgorithmus.\nteillisten = [[1, 4], [0, 3], [2, 5]]\nprint(\"Teillisten:\", teillisten)\nzusatz.liste_flach_darstellen(\n    teillisten, titel=\"Beispiel mit Zweierlisten\", sekunden_warten=1\n)\n", "help": "Rufen Sie <code>zusatz.liste_flach_darstellen(teillisten, titel=\"Nach einer Runde\")</code> nach einem wichtigen Schritt Ihrer eigenen Umsetzung auf. Zeigen Sie die Teillisten zusätzlich mit <code>print</code>, da die Säulen ihre Grenzen nicht kennzeichnen."}, "stellen": {"title": "Ziffern und Stellenwerte sichtbar machen", "lead": "Probieren Sie zusatz.stellen_darstellen mit zwei gleich langen Listen aus. Markieren Sie eine Stelle und zeigen Sie bei Bedarf Rest, Beitrag oder Summe.", "task": "Ändern Sie die Ziffern, die Stellenwerte und die markierte Position. Die Beispielzustände zeigen die Darstellungstechnik für beide Umwandlungsrichtungen.", "code": "import zusatz\n\nstellenwerte = [8, 4, 2, 1]\nziffern = [1, 1, 0, 1]\n\nzusatz.stellen_darstellen(\n    stellenwerte, ziffern,\n    titel=\"Binärzahl als Ziffernliste\", sekunden_warten=1\n)\n\n# Beispielzustand für Binär nach Dezimal.\nzusatz.stellen_darstellen(\n    stellenwerte, ziffern, aktuelle_position=1,\n    titel=\"Eine Stelle und ihren Beitrag zeigen\",\n    beitrag=4, summe=12, sekunden_warten=1\n)\n\n# Beispielzustand für Dezimal nach Binär.\nzusatz.stellen_darstellen(\n    stellenwerte, [1, 0, 0, 0], aktuelle_position=0,\n    titel=\"Einen Zwischenstand mit Rest zeigen\",\n    rest=5, sekunden_warten=1\n)\n", "help": "Rufen Sie <code>zusatz.stellen_darstellen</code> mit Ihren aktuellen Listen auf. <code>aktuelle_position</code> markiert die bearbeitete Stelle. Mit <code>rest</code>, <code>beitrag</code> und <code>summe</code> zeigen Sie passende Zwischenwerte. Die Beispiele geben keinen fertigen Umwandlungsalgorithmus vor."}};
-const demoVariant = demoVariants[new URLSearchParams(location.search).get('demo')];
-if (demoVariant) {
-    document.title = demoVariant.title + ' · Python';
-    document.querySelector('h1').textContent = demoVariant.title;
-    document.querySelector('.lead').textContent = demoVariant.lead;
-    document.querySelector('.lead + p').textContent = demoVariant.task;
-    editor.value = demoVariant.code;
-    document.querySelector('main > details').innerHTML = '<summary>Wie verwende ich das in meinem Projekt?</summary><p>' + demoVariant.help + '</p>';
+// Load progressively: the textarea and Python controls work even if the CDN fails.
+async function enhanceEditor() {
+    const base = 'https://cdn.jsdelivr.net/npm/codemirror@5.65.21/';
+    function loadAsset(path, stylesheet = false) {
+        return new Promise((resolve, reject) => {
+            const asset = document.createElement(stylesheet ? 'link' : 'script');
+            if (stylesheet) { asset.rel = 'stylesheet'; asset.href = base + path; }
+            else { asset.src = base + path; }
+            asset.onload = resolve;
+            asset.onerror = reject;
+            document.head.append(asset);
+        });
+    }
+    try {
+        await Promise.all([loadAsset('lib/codemirror.css', true), loadAsset('lib/codemirror.js')]);
+        await Promise.all([
+            loadAsset('mode/python/python.js'),
+            loadAsset('addon/edit/matchbrackets.js'),
+            loadAsset('addon/edit/closebrackets.js')
+        ]);
+        codeEditor = CodeMirror.fromTextArea(editor, {
+            mode: {name: 'python', version: 3},
+            lineNumbers: true, indentUnit: 4, tabSize: 4,
+            indentWithTabs: false, smartIndent: true,
+            matchBrackets: true, autoCloseBrackets: true,
+            lineWrapping: true,
+            extraKeys: {
+                Tab: cm => cm.somethingSelected() ? cm.indentSelection('add') : cm.execCommand('insertSoftTab'),
+                'Shift-Tab': 'indentLess',
+                'Ctrl-Z': 'undo', 'Cmd-Z': 'undo',
+                'Ctrl-Y': 'redo', 'Ctrl-Shift-Z': 'redo', 'Cmd-Shift-Z': 'redo',
+                // Allow keyboard users to leave the editor despite the Tab binding.
+                Esc: cm => { cm.getInputField().blur(); document.querySelector('#run').focus(); }
+            }
+        });
+        const input = codeEditor.getInputField();
+        input.id = 'code-highlighted';
+        input.setAttribute('aria-describedby', 'editor-help');
+        input.setAttribute('aria-label', 'Ihr Programm');
+        document.querySelector('label[for="code"]').htmlFor = input.id;
+        codeEditor.on('change', () => codeEditor.save());
+        codeEditor.clearHistory();
+    } catch (error) {
+        if (codeEditor) codeEditor.toTextArea();
+        codeEditor = null;
+        editor.style.display = '';
+    }
 }
+enhanceEditor();
 
-const initialCode = editor.value;
+const demoVariants = {"merge": {"title": "Teillisten sichtbar machen", "lead": "Probieren Sie zusatz.liste_flach_darstellen mit Listen von Listen aus. Die Darstellung fasst die Werte zusammen; die Grenzen der Teillisten sind nur in der Textausgabe sichtbar.", "task": "Ändern Sie die Teillisten oder die Wartezeit. Die Beispielzustände sind von Hand gesetzt und geben keinen Merge-Sort-Algorithmus vor.", "code": "import zusatz\n\nliste = zusatz.liste_erstellen(6, \"zufaellig\")\nteillisten = []\nfor wert in liste:\n    teillisten.append([wert])\n\nprint(\"Teillisten:\", teillisten)\nzusatz.liste_flach_darstellen(\n    teillisten, titel=\"Einzellisten\", sekunden_warten=1\n)\n\n# Ein weiterer Beispielzustand, kein Sortieralgorithmus.\nteillisten = [[1, 4], [0, 3], [2, 5]]\nprint(\"Teillisten:\", teillisten)\nzusatz.liste_flach_darstellen(\n    teillisten, titel=\"Beispiel mit Zweierlisten\", sekunden_warten=1\n)\n", "help": "Rufen Sie <code>zusatz.liste_flach_darstellen(teillisten, titel=\"Nach einer Runde\")</code> nach einem wichtigen Schritt Ihrer eigenen Umsetzung auf. Zeigen Sie die Teillisten zusätzlich mit <code>print</code>, da die Säulen ihre Grenzen nicht kennzeichnen."}, "stellen": {"title": "Binär → Dezimal: 1101 wird zu 13", "lead": "Jede Binärziffer wird mit ihrem Stellenwert multipliziert. Die Beiträge werden von links nach rechts addiert: 8 + 4 + 0 + 1 = 13.", "task": "Starten Sie die Demo. Die Markierung zeigt die aktuelle Stelle; Beitrag und Summe zeigen die Rechnung bis zu dieser Stelle. Die Zustände sind im Beispielcode vorgegeben.", "code": "import zusatz\n\nstellenwerte = [8, 4, 2, 1]\n\n# Vorgegebene Zwischenstände zur Erklärung der Darstellung.\nziffern = [1, 1, 0, 1]\n\nprint(\"Schritt 1: 1 × 8 = 8; Summe = 8\")\nzusatz.stellen_darstellen(\n    stellenwerte, ziffern, aktuelle_position=0,\n    titel=\"Schritt 1: 1 × 8 = 8; Summe = 8\",\n    beitrag=8, summe=8, sekunden_warten=2\n)\n\nprint(\"Schritt 2: 1 × 4 = 4; Summe = 12\")\nzusatz.stellen_darstellen(\n    stellenwerte, ziffern, aktuelle_position=1,\n    titel=\"Schritt 2: 1 × 4 = 4; Summe = 12\",\n    beitrag=4, summe=12, sekunden_warten=2\n)\n\nprint(\"Schritt 3: 0 × 2 = 0; Summe = 12\")\nzusatz.stellen_darstellen(\n    stellenwerte, ziffern, aktuelle_position=2,\n    titel=\"Schritt 3: 0 × 2 = 0; Summe = 12\",\n    beitrag=0, summe=12, sekunden_warten=2\n)\n\nprint(\"Schritt 4: 1 × 1 = 1; Summe = 13\")\nzusatz.stellen_darstellen(\n    stellenwerte, ziffern, aktuelle_position=3,\n    titel=\"Schritt 4: 1 × 1 = 1; Summe = 13\",\n    beitrag=1, summe=13, sekunden_warten=2\n)\n\nprint(\"Ergebnis: 1101 (binär) = 13 (dezimal)\")\n", "help": "Die Listen <code>stellenwerte</code> und <code>ziffern</code> gehören spaltenweise zusammen. <code>beitrag</code> ist Ziffer × Stellenwert; <code>summe</code> enthält alle bisher bearbeiteten Beiträge. <code>aktuelle_position</code> zählt ab 0. Die Darstellungsfunktion zeigt die übergebenen Werte an; sie berechnet die Umwandlung nicht selbst."}, "dezimal-binaer": {"title": "Dezimal → Binär: 13 wird zu 1101", "lead": "Beginnen Sie bei 13 und prüfen Sie die Stellenwerte 8, 4, 2 und 1. Passt der Stellenwert in den Rest, wird die Ziffer 1 und der Stellenwert wird abgezogen. Sonst wird die Ziffer 0.", "task": "Starten Sie die Demo. Nach jeder bearbeiteten Stelle sehen Sie die gesetzte Ziffer und den verbleibenden Rest. Noch nicht bearbeitete Stellen stehen zunächst auf 0.", "code": "import zusatz\n\nstellenwerte = [8, 4, 2, 1]\n\n# Vorgegebene Zwischenstände zur Erklärung der Darstellung.\n# Noch nicht bearbeitete Stellen bleiben zunächst bei 0.\nziffern = [0, 0, 0, 0]\nprint(\"Start: Dezimalzahl 13; Rest = 13\")\nzusatz.stellen_darstellen(\n    stellenwerte, ziffern, titel=\"Start: 13 in eine Binärzahl umwandeln\",\n    rest=13, sekunden_warten=2\n)\n\nziffern = [1, 0, 0, 0]\nprint(\"Schritt 1: 13 enthält 8: Ziffer 1; Rest = 13 - 8 = 5\")\nzusatz.stellen_darstellen(\n    stellenwerte, ziffern, aktuelle_position=0,\n    titel=\"Schritt 1: 13 enthält 8: Ziffer 1; Rest = 13 - 8 = 5\", rest=5, sekunden_warten=2\n)\n\nziffern = [1, 1, 0, 0]\nprint(\"Schritt 2: 5 enthält 4: Ziffer 1; Rest = 5 - 4 = 1\")\nzusatz.stellen_darstellen(\n    stellenwerte, ziffern, aktuelle_position=1,\n    titel=\"Schritt 2: 5 enthält 4: Ziffer 1; Rest = 5 - 4 = 1\", rest=1, sekunden_warten=2\n)\n\nziffern = [1, 1, 0, 0]\nprint(\"Schritt 3: 1 ist kleiner als 2: Ziffer 0; Rest bleibt 1\")\nzusatz.stellen_darstellen(\n    stellenwerte, ziffern, aktuelle_position=2,\n    titel=\"Schritt 3: 1 ist kleiner als 2: Ziffer 0; Rest bleibt 1\", rest=1, sekunden_warten=2\n)\n\nziffern = [1, 1, 0, 1]\nprint(\"Schritt 4: 1 enthält 1: Ziffer 1; Rest = 1 - 1 = 0\")\nzusatz.stellen_darstellen(\n    stellenwerte, ziffern, aktuelle_position=3,\n    titel=\"Schritt 4: 1 enthält 1: Ziffer 1; Rest = 1 - 1 = 0\", rest=0, sekunden_warten=2\n)\n\nprint(\"Ergebnis: 13 (dezimal) = 1101 (binär)\")\n", "help": "Die Demo verwendet die Stellenwerte von gross nach klein. <code>rest</code> zeigt den noch nicht dargestellten Anteil der Dezimalzahl. Die markierte Stelle wurde gerade bearbeitet. Am Ende ist der Rest 0 und die Ziffernliste ergibt 1101. Alle Zwischenstände sind zur Erklärung vorgegeben; die Darstellungsfunktion berechnet sie nicht selbst."}};
+const defaultDemo = {
+    title: document.querySelector('h1').textContent,
+    lead: document.querySelector('.lead').textContent,
+    task: document.querySelector('.lead + p').textContent,
+    code: getCode(),
+    help: document.querySelector('main > details').innerHTML
+};
+demoVariants.allgemein = defaultDemo;
+demoVariants.suche = {"title": "Eine Suche sichtbar machen", "lead": "Das Beispiel aus dem Projektnotebook Suchen zeigt, wie Sie die Visualisierung in eine Funktion einbauen und mit visualisieren ein- und ausschalten.", "task": "Ändern Sie den gesuchten Wert, die Liste oder den Parameter visualisieren. Die Demo durchläuft die Liste linear.", "code": "import zusatz\n\n# Democode:\n# Betten Sie die Visualisierung wie hier in eine Kopie der eigenen Funktion ein\n# und löschen Sie danach die Demofunktion\n\ndef demo_suchen(liste, wert, visualisieren=False):\n    gefunden_position = -1\n    for position in range(len(liste)):\n        if liste[position] == wert:\n            gefunden_position = position\n        if visualisieren:\n            # Aufruf mit Standardwerten: \n            zusatz.liste_darstellen_suche(liste, links = position, gefunden = gefunden_position)\n            # Aufruf mit eigenen Werten für Titel und Wartezeit:\n            # zusatz.liste_darstellen_suche(liste, links = position, gefunden = gefunden_position, titel = \"Mein Diagramm (Schritt:\" + str(position) + \")\", sekunden_warten = 0.5)\n\n# Liste erstellen:\ntestliste = zusatz.liste_erstellen(10, \"aufsteigend\")\ndemo_suchen(testliste, 4, True)", "help": "<summary>Wie verwende ich das für meine Suche?</summary><p>Rufen Sie <code>zusatz.liste_darstellen_suche</code> mit den aktuellen Grenzen Ihrer eigenen Suche auf. <code>suchbereich=True</code> zeigt den betrachteten Bereich und seine Mitte; <code>gefunden</code> markiert eine Fundposition rot. Ohne Treffer lassen Sie diesen Parameter bei <code>-1</code>. Die Darstellung verändert Ihre Liste nicht.</p>"};
+demoVariants.sortieren = {"title": "Sortierschritte sichtbar machen", "lead": "Das Beispiel aus dem Projektnotebook Sortieren zeigt, wie Sie die Visualisierung in eine Funktion einbauen und mit visualisieren ein- und ausschalten.", "task": "Ändern Sie die Liste oder den Parameter visualisieren. Die Demo verschiebt die Werte zyklisch; sie sortiert die Liste nicht.", "code": "import zusatz\n\n# Democode:\n# Betten Sie die Visualisierung wie hier in eine Kopie der eigenen Funktion ein\n# und löschen Sie danach die Demofunktion\n\ndef demo_sortieren(ungeordnete_liste, visualisieren=False):\n    for durchgang in range(len(ungeordnete_liste)):\n        ungeordnete_liste.insert(0, ungeordnete_liste.pop())\n        if visualisieren:\n            # Aufruf mit Standardwerten: \n            zusatz.liste_darstellen(ungeordnete_liste)\n            # Aufruf mit eigenen Werten für Titel und Wartezeit:\n            # zusatz.liste_darstellen(ungeordnete_liste, \"Mein Diagramm (Durchgang:\" + str(durchgang) + \")\", 0.5)\n\n# Liste erstellen:\ntestliste = zusatz.liste_erstellen(10, \"aufsteigend\")\n\ndemo_sortieren(testliste, True)", "help": "Rufen Sie <code>zusatz.liste_darstellen(liste, titel=\"Nach einem Schritt\")</code> nach einem Tausch oder einer Runde Ihres eigenen Sortieralgorithmus auf."};
+const selector = document.querySelector('#demo-select');
+const drafts = new Map();
+let currentDemo = null;
+let initialCode = '';
+function selectDemo(key) {
+    if (currentDemo) drafts.set(currentDemo, getCode());
+    const demo = demoVariants[key];
+    currentDemo = key;
+    selector.value = key;
+    document.title = demo.title + ' · Python';
+    document.querySelector('h1').textContent = demo.title;
+    document.querySelector('.lead').textContent = demo.lead;
+    document.querySelector('.lead + p').textContent = demo.task;
+    initialCode = demo.code;
+    setCode(drafts.get(key) ?? initialCode);
+    document.querySelector('main > details').innerHTML = demo.help.startsWith('<summary>')
+        ? demo.help : '<summary>Wie verwende ich das in meinem Projekt?</summary><p>' + demo.help + '</p>';
+}
+const params = new URLSearchParams(location.search);
+const requestedDemo = params.get('demo') || (params.get('suche') === '1' ? 'suche' : 'allgemein');
+selectDemo(Object.hasOwn(demoVariants, requestedDemo) ? requestedDemo : 'allgemein');
+selector.addEventListener('change', () => {
+    finish('Demo gewechselt. Starten Sie das Beispiel.');
+    output.textContent = '';
+    draw([], 'Hier erscheint Ihre Darstellung.');
+    selectDemo(selector.value);
+});
 const run = document.querySelector('#run'), stop = document.querySelector('#stop');
 const status = document.querySelector('#status'), output = document.querySelector('#output');
 let worker = null, watchdog = null;
@@ -319,13 +425,13 @@ run.addEventListener('click', () => {
       output.textContent += event.message || 'Python konnte nicht geladen werden. Prüfen Sie Ihre Internetverbindung.';
       finish('Start fehlgeschlagen. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.');
     };
-    worker.postMessage({code:editor.value});
+    worker.postMessage({code:getCode()});
     watchdog = setTimeout(() => finish('Nach drei Minuten gestoppt. Sie können erneut starten.'), 180000);
   } catch (error) {output.textContent = String(error); finish('Python konnte nicht geladen werden. Prüfen Sie Internetverbindung und Zugriff auf cdn.jsdelivr.net.');}
 });
 stop.addEventListener('click', () => finish('Gestoppt. Beim nächsten Start beginnt Python neu.'));
 document.querySelector('#reset').addEventListener('click', () => {
-  finish('Beispiel zurückgesetzt.'); editor.value = initialCode; output.textContent = '';
+  finish('Beispiel zurückgesetzt.'); setCode(initialCode); output.textContent = '';
   draw([], 'Hier erscheint Ihre Liste.');
 });
 </script>
