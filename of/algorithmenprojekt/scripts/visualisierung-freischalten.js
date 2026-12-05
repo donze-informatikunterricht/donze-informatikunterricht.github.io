@@ -1,22 +1,32 @@
-/* Didaktische Freigabe nach M2, analog zu den Tipps nach M1. */
+/* Gemeinsame didaktische Freigabe von Notebook und Visualisierung nach M2. */
 (function () {
     'use strict';
     const form = document.getElementById('python-unlock-form');
     if (!form) return;
     const input = document.getElementById('python-code');
     const message = document.getElementById('python-unlock-message');
+    const passwords = {
+        1: ['binäre suche', 'binary search'],
+        2: ['bubble sort'], 3: ['selection sort'], 4: ['insertion sort'],
+        5: ['gnome sort'], 6: ['merge sort'], 7: ['quicksort', 'quick sort'],
+        8: ['zahlensysteme']
+    };
+    const normalize = value => value.trim().toLocaleLowerCase('de-CH')
+        .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue')
+        .replace(/[\s_-]+/g, '');
+    const accepted = (passwords[document.body.dataset.project] || []).map(normalize);
     form.addEventListener('submit', event => {
         event.preventDefault();
-        if (input.value.trim().toLocaleLowerCase('de-CH') !== 'visualisieren') {
+        if (!accepted.includes(normalize(input.value))) {
             input.setAttribute('aria-invalid', 'true');
-            message.textContent = 'Dieses Stichwort passt noch nicht. Sie erhalten es von der Lehrperson nach Meilenstein 2.';
+            message.textContent = 'Dieses Passwort passt nicht. Verwenden Sie nach Meilenstein 2 den Namen Ihres Algorithmus.';
             return;
         }
         document.getElementById('python-demo-content').hidden = false;
         const frame = document.getElementById('python-demo-frame');
         frame.src = frame.dataset.src;
         form.hidden = true;
-        message.textContent = 'Teil 3 ist freigeschaltet. Probieren Sie die Darstellung aus und arbeiten Sie danach im eigenen Notebook weiter.';
+        message.textContent = 'Notebook und Visualisierung sind freigeschaltet. Laden Sie das Notebook und das Zusatzmodul in denselben Ordner herunter.';
     });
     input.addEventListener('input', () => {
         input.removeAttribute('aria-invalid');
