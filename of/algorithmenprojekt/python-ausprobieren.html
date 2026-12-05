@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python ausprobieren · Listen visualisieren</title>
+<link rel="stylesheet" href="styles/style.css">
+<style>
+.playground{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem;margin:2rem 0} .panel{min-width:0;border:1px solid #cbd5e1;border-radius:12px;padding:1.25rem;background:white;color:#172b40} textarea{box-sizing:border-box;width:100%;min-height:390px;padding:1rem;font:16px/1.6 ui-monospace,monospace;tab-size:4;background:#f4f7fb;color:#172b40;border:1px solid #8294aa;border-radius:6px;resize:vertical} .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem} button{font:inherit;padding:.6rem 1rem;border:1px solid #385c80;border-radius:6px;background:#edf3fa;color:#172b40;cursor:pointer} button.primary{background:#234e76;color:white} button:disabled{opacity:.5;cursor:default} :focus-visible{outline:3px solid #d47b16;outline-offset:3px} #chart{min-height:260px;background:white} #chart img{display:block;width:100%;height:auto} #output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;background:#f4f7fb;min-height:3rem;padding:.8rem} #status{min-height:1.6em} .hint{font-size:1rem;color:#40576c} @media(max-width:850px){.playground{grid-template-columns:1fr}}
+.embedded-demo header{display:none}.embedded-demo main{padding:12px}.embedded-demo h1{font-size:2rem}
+</style>
+</head>
+<body>
+<script>
+if (new URLSearchParams(location.search).get('eingebettet') === '1') {
+    document.body.classList.add('embedded-demo');
+}
+</script>
+<header><a class="brand" href="index.html">INFORMATIK · ALGORITHMEN</a><a href="index.html">Projektübersicht</a></header>
+<main>
+<p class="eyebrow">Werkstatt · freiwilliges Beispiel</p>
+<h1>Eine Liste zum Leben erwecken</h1>
+<p class="lead">Ändern Sie den Pythoncode und führen Sie ihn hier aus. Das Beispiel nimmt jeweils den ersten Wert aus der Liste und hängt ihn hinten wieder an.</p>
+<p>Starten Sie das Beispiel. Ändern Sie danach die Listenlänge, die Anordnung oder die Wartezeit und beobachten Sie die Wirkung.</p>
+<div class="playground">
+<section class="panel"><h2>Pythoncode</h2><label for="code">Ihr Programm</label>
+<textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="editor-help">
+import zusatz
+
+liste = zusatz.liste_erstellen(8, "zufaellig")
+zusatz.liste_darstellen(liste, titel="Start")
+
+for schritt in range(len(liste)):
+    erstes_element = liste.pop(0)
+    liste.append(erstes_element)
+
+    zusatz.liste_darstellen(
+        liste,
+        titel="Schritt " + str(schritt + 1),
+        sekunden_warten=0.7
+    )
+
+print("Liste am Ende:", liste)
+</textarea>
+<p class="hint"><code>liste_erstellen(8, "zufaellig")</code> erzeugt acht Werte. Weitere Anordnungen: <code>"aufsteigend"</code>, <code>"absteigend"</code> und <code>"wiederholend"</code>. Verwenden Sie für die Darstellung eine kleine Liste.</p>
+<p id="editor-help" class="hint">Der Code ist frei bearbeitbar. Jeder Start beginnt mit einer frischen Python-Umgebung.</p>
+<div class="actions"><button id="run" class="primary">Python starten</button><button id="stop" disabled>Stoppen</button><button id="reset">Beispiel zurücksetzen</button></div>
+<p id="status" role="status">Bereit. Python wird beim ersten Start geladen.</p>
+</section>
+<section class="panel"><h2>Visualisierung</h2><div id="chart" role="img" aria-label="Noch keine Liste dargestellt"></div><p id="values" class="hint"></p><h3>Ausgabe und Fehlermeldungen</h3><pre id="output" tabindex="0" aria-label="Python-Ausgabe"></pre></section>
+</div>
+<details><summary>Wie verwende ich das für meinen Algorithmus?</summary><p>Rufen Sie <code>zusatz.liste_darstellen(liste, titel="Nach einem Schritt", sekunden_warten=0.5)</code> nach einer wichtigen Veränderung auf, etwa nach einem Tausch oder einer Runde. Verwenden Sie eine kleine Liste.</p><p>Das Verschieben in diesem Beispiel zeigt nur die Animationstechnik. Es sortiert die Liste nicht.</p></details>
+<details><summary>Welche Python-Umgebung steckt dahinter?</summary><p><a href="https://pyodide.org/en/stable/" target="_blank" rel="noopener">Pyodide</a> führt Python direkt in Ihrem Browser aus. Zum Laden ist eine Internetverbindung nötig; beim ersten Start kann es etwas dauern. Ihr eingegebener Code wird hier im Browser ausgeführt und nicht an einen Pythonserver gesendet.</p><p>Diese Probeseite verwendet Matplotlib und denselben Darstellungscode wie <code>zusatz.py</code> im Notebook. Nur das Anzeigen und die Wartezeit werden an den Browser angepasst. Das erstmalige Laden der Grafikpakete kann etwas länger dauern. Im Notebook verwenden Sie weiterhin die Datei <code>zusatz.py</code>. Auch <code>zusatz.liste_darstellen_suche</code>, <code>zusatz.liste_flach_darstellen</code> und <code>zusatz.stellen_darstellen</code> sind verfügbar. Die Funktion <code>zusatz.liste_erstellen</code> entspricht der Notebookversion. Weitere Zusatzfunktionen und <code>input()</code> sind hier nicht vorbereitet. Änderungen werden beim Neuladen der Seite verworfen.</p></details>
+</main>
+<script id="python-worker" type="text/plain">
+// Pyodide als ES-Modul laden; kein klassischer Worker und kein importScripts.
+self.onmessage = async ({data}) => {
+  try {
+    const {loadPyodide} = await import('https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs');
+    const py = await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/'});
+    let lines = 0;
+    const output = text => { if (++lines <= 500) self.postMessage({type:'output', text}); };
+    py.setStdout({batched:output});
+    py.setStderr({batched:output});
+    self.postMessage({type:'status', text:'Matplotlib und Notebookpakete werden geladen …'});
+    await py.loadPackage(['matplotlib', 'numpy', 'ipython'], {
+      messageCallback: () => {},
+      errorCallback: message => output(message)
+    });
+    self.postMessage({type:'status', text:'Python läuft …'});
+    py.globals.set('_send_frame', (png, title, values) => self.postMessage({type:'frame', png, title, values:JSON.parse(values)}));
+    await py.runPythonAsync(`
+import sys, types, time, json, random, io, base64, warnings
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from IPython import display
+
+# Derselbe Plot wie im Notebook; nur die Ausgabe geht an die Webseite.
+def _browser_render(fig):
+    image = io.BytesIO()
+    # Warnungen zur internen Pixel-Konvertierung dieses Browserbackends
+    # nur beim PNG-Export ausblenden; Warnungen aus Schülercode bleiben sichtbar.
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message=r"The [xy] parameter as float was deprecated.*",
+                                category=matplotlib.MatplotlibDeprecationWarning)
+        fig.savefig(image, format="png")
+    ax = fig.axes[0] if fig.axes else None
+    values = [float(bar.get_height()) for container in ax.containers
+              if isinstance(container, matplotlib.container.BarContainer)
+              for bar in container.patches] if ax else []
+    try:
+        _send_frame(base64.b64encode(image.getvalue()).decode("ascii"),
+                    ax.get_title() if ax else "Diagramm", json.dumps(values))
+    finally:
+        plt.close(fig)
+
+def _browser_show(*args, **kwargs):
+    _browser_render(plt.gcf())
+
+plt.show = _browser_show
+display.display = _browser_render
+plt.pause = lambda seconds: time.sleep(max(0.05, seconds))
+display.clear_output = lambda *args, **kwargs: None
+def liste_erstellen(anzahl, anordnung="zufaellig"):
+    """Erstellt bei jedem Aufruf eine neue Testliste ohne festen Zufallsstart.
+
+    Anordnungen: aufsteigend, absteigend, zufaellig, wiederholend.
+    Die ersten drei verwenden die Werte von 0 bis anzahl - 1.
+    Wiederholend verwendet die Werte 0 bis 4 (zyklisch, dann gemischt).
+    Für zufaellig und wiederholend wird bei jedem Aufruf neu gemischt.
+    Für faire Vergleiche die Ausgangsliste einmal erzeugen und jeder
+    Variante eine eigene Kopie mit ausgangsliste[:] übergeben.
+    """
+    if type(anzahl) is not int or anzahl < 0:
+        raise ValueError("anzahl muss eine nicht negative ganze Zahl sein.")
+    if anordnung not in ("aufsteigend", "absteigend", "zufaellig", "wiederholend"):
+        raise ValueError("Anordnung: aufsteigend, absteigend, zufaellig oder wiederholend.")
+    if anordnung == "wiederholend":
+        liste = [position % 5 for position in range(anzahl)]
+    else:
+        liste = list(range(anzahl))
+    if anordnung == "absteigend":
+        liste.reverse()
+    elif anordnung in ("zufaellig", "wiederholend"):
+        random.shuffle(liste)
+    return liste
+
+zusatz = types.ModuleType("zusatz")
+def liste_darstellen(liste, titel = "Säulendiagramm", sekunden_warten = 0.2):
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from IPython import display
+
+    # Den Output der aktuellen Zelle (des Jupyter Notebooks) löschen
+    # parameter wait=True: warten, bis der neue Output bereitsteht
+    display.clear_output(wait=True)
+        
+    # Balkenindex (x-Koordinaten der Balken)
+    anzahl_elemente=len(liste)
+    bar_index = np.arange(anzahl_elemente)
+    # Balkenbreite (1 bedeutet bis zum nächsten Balken)
+    bar_width = 0.5
+
+    # Titel
+    plt.title(titel)
+
+    # Keine besondere Beschriftung der x- und y-Achsen:
+    # plt.xticks und plt.yticks nicht definieren
+
+    # Balkendiagramm
+    plt.bar(bar_index, height=liste, width=bar_width, color='blue')
+
+    # Plot anzeigen 
+    plt.show()
+    
+    # kurz warten, weil sonst nichts sichtbar
+    plt.pause(sekunden_warten)
+def liste_darstellen_suche(liste, links, rechts=-1, titel="Säulendiagramm",
+                           sekunden_warten=0.2, gefunden=-1, suchbereich=False):
+    """Zeigt Prüfposition bzw. Suchbereich; ausgeschlossene Werte sind grau.
+
+    suchbereich=True kennzeichnet die binäre Suche auch bei leerem Bereich
+    (z.B. links=0, rechts=-1). Ohne Bereich ist links die aktuelle Position.
+    """
+    import matplotlib.pyplot as plt
+    from IPython import display
+
+    display.clear_output(wait=True)
+    fig, ax = plt.subplots()
+    ist_bereich = suchbereich or rechts >= 0
+    farben = []
+    for position in range(len(liste)):
+        ausgeschlossen = ist_bereich and not links <= position <= rechts
+        farben.append("lightgray" if ausgeschlossen else "blue")
+    aktuelle_position = (links + rechts) // 2 if ist_bereich else links
+    gueltig = (not ist_bereich or links <= rechts) and 0 <= aktuelle_position < len(liste)
+    if gueltig:
+        farben[aktuelle_position] = "lightskyblue"
+        ax.axvspan(aktuelle_position - 0.4, aktuelle_position + 0.4,
+                   color="lightskyblue", alpha=0.25)
+    if 0 <= gefunden < len(liste):
+        farben[gefunden] = "red"
+    ax.bar(range(len(liste)), liste, width=0.5, color=farben)
+    ax.set_title(titel)
+    ax.set_xticks(range(len(liste)))
+    ax.set_xlabel("Position")
+    if ist_bereich and links <= rechts:
+        # Beschriftungen zusammenfassen, wenn Grenzen und Mitte zusammenfallen.
+        beschriftungen = {}
+        for position, name in ((links, "links"), (aktuelle_position, "Mitte"), (rechts, "rechts")):
+            if 0 <= position < len(liste):
+                if position in beschriftungen:
+                    beschriftungen[position] = beschriftungen[position] + " / " + name
+                else:
+                    beschriftungen[position] = name
+        for position, name in beschriftungen.items():
+            ax.text(position, 1.02, name, transform=ax.get_xaxis_transform(),
+                    ha="center", va="bottom", fontsize=9, rotation=45)
+        ax.set_title(titel, pad=60)
+        fig.subplots_adjust(top=0.70)
+    display.display(fig)
+    plt.close(fig)
+    plt.pause(sekunden_warten)
+zusatz.liste_darstellen_suche = liste_darstellen_suche
+def liste_flach_darstellen(liste, titel = "Säulendiagramm", sekunden_warten = .2):
+
+    liste_flach = []
+    for teilliste in liste:
+        for element in teilliste:
+            liste_flach.append(element)
+
+    liste_darstellen(liste_flach, titel, sekunden_warten)
+zusatz.liste_flach_darstellen = liste_flach_darstellen
+def stellen_darstellen(stellenwerte, ziffern, aktuelle_position=-1,
+                       titel="Zahlensysteme", rest=None, beitrag=None,
+                       summe=None, sekunden_warten=0.2):
+    """Zwei gleich lange Listen; aktuelle Stelle und optionale Zwischenwerte."""
+    import matplotlib.pyplot as plt
+    from IPython import display
+
+    if len(stellenwerte) != len(ziffern) or not ziffern:
+        raise ValueError("stellenwerte und ziffern müssen gleich lang und nicht leer sein.")
+    display.clear_output(wait=True)
+    fig, ax = plt.subplots(figsize=(max(7, len(ziffern) * 0.8), 3.4))
+    ax.axis("off")
+    ax.set_title(titel)
+    table = ax.table(cellText=[stellenwerte, ziffern],
+                     rowLabels=["Stellenwerte", "Ziffern"],
+                     colLabels=[str(i) for i in range(len(ziffern))],
+                     cellLoc="center", loc="center")
+    table.auto_set_font_size(False)
+    table.set_fontsize(11)
+    table.scale(1, 2)
+    if 0 <= aktuelle_position < len(ziffern):
+        for zeile in (1, 2):
+            table[(zeile, aktuelle_position)].set_facecolor("lightskyblue")
+    infos = []
+    for name, wert in (("Rest", rest), ("Beitrag", beitrag), ("Summe", summe)):
+        if wert is not None:
+            infos.append(name + ": " + str(wert))
+    ax.text(0, 0.03, " · ".join(infos), transform=ax.transAxes)
+    fig.tight_layout()
+    display.display(fig)
+    plt.close(fig)
+    plt.pause(sekunden_warten)
+zusatz.stellen_darstellen = stellen_darstellen
+zusatz.liste_erstellen = liste_erstellen
+zusatz.liste_darstellen = liste_darstellen
+sys.modules["zusatz"] = zusatz
+`);
+    await py.runPythonAsync(data.code);
+    self.postMessage({type:'done'});
+  } catch (error) { self.postMessage({type:'error', text:String(error)}); }
+};
+</script>
+<script>
+const editor = document.querySelector('#code');
+
+const searchDemo = new URLSearchParams(location.search).get('suche') === '1';
+if (searchDemo) {
+    document.title = 'Python ausprobieren · Suche visualisieren';
+    document.querySelector('h1').textContent = 'Eine Suche sichtbar machen';
+    document.querySelector('.lead').textContent = 'Probieren Sie die Suchdarstellung mit zusatz.liste_darstellen_suche aus. Die Beispielzustände sind von Hand gesetzt und zeigen keinen fertigen Suchalgorithmus.';
+    document.querySelector('.lead + p').textContent = 'Ändern Sie links, rechts und gefunden. Beobachten Sie den Suchbereich, die markierte Mitte und die rote Fundposition. Die Liste muss aufsteigend geordnet sein.';
+    editor.value = "import zusatz\n\nliste = zusatz.liste_erstellen(9, \"aufsteigend\")\n\n# Beispielzustände für die Darstellung, kein Suchalgorithmus.\nzusatz.liste_darstellen_suche(\n    liste, links=0, rechts=8, suchbereich=True,\n    titel=\"Der ganze Suchbereich\", sekunden_warten=1\n)\n\nzusatz.liste_darstellen_suche(\n    liste, links=5, rechts=8, suchbereich=True,\n    titel=\"Ein kleinerer Suchbereich\", sekunden_warten=1\n)\n\nzusatz.liste_darstellen_suche(\n    liste, links=5, rechts=8, suchbereich=True, gefunden=6,\n    titel=\"Eine Fundposition markieren\", sekunden_warten=1\n)\n";
+    const hints = document.querySelectorAll('main > details');
+    hints[0].innerHTML = '<summary>Wie verwende ich das für meine Suche?</summary><p>Rufen Sie <code>zusatz.liste_darstellen_suche</code> mit den aktuellen Grenzen Ihrer eigenen Suche auf. <code>suchbereich=True</code> zeigt den betrachteten Bereich und seine Mitte; <code>gefunden</code> markiert eine Fundposition rot. Ohne Treffer lassen Sie diesen Parameter bei <code>-1</code>. Die Darstellung verändert Ihre Liste nicht.</p>';
+}
+
+
+const demoVariants = {"merge": {"title": "Teillisten sichtbar machen", "lead": "Probieren Sie zusatz.liste_flach_darstellen mit Listen von Listen aus. Die Darstellung fasst die Werte zusammen; die Grenzen der Teillisten sind nur in der Textausgabe sichtbar.", "task": "Ändern Sie die Teillisten oder die Wartezeit. Die Beispielzustände sind von Hand gesetzt und geben keinen Merge-Sort-Algorithmus vor.", "code": "import zusatz\n\nliste = zusatz.liste_erstellen(6, \"zufaellig\")\nteillisten = []\nfor wert in liste:\n    teillisten.append([wert])\n\nprint(\"Teillisten:\", teillisten)\nzusatz.liste_flach_darstellen(\n    teillisten, titel=\"Einzellisten\", sekunden_warten=1\n)\n\n# Ein weiterer Beispielzustand, kein Sortieralgorithmus.\nteillisten = [[1, 4], [0, 3], [2, 5]]\nprint(\"Teillisten:\", teillisten)\nzusatz.liste_flach_darstellen(\n    teillisten, titel=\"Beispiel mit Zweierlisten\", sekunden_warten=1\n)\n", "help": "Rufen Sie <code>zusatz.liste_flach_darstellen(teillisten, titel=\"Nach einer Runde\")</code> nach einem wichtigen Schritt Ihrer eigenen Umsetzung auf. Zeigen Sie die Teillisten zusätzlich mit <code>print</code>, da die Säulen ihre Grenzen nicht kennzeichnen."}, "stellen": {"title": "Ziffern und Stellenwerte sichtbar machen", "lead": "Probieren Sie zusatz.stellen_darstellen mit zwei gleich langen Listen aus. Markieren Sie eine Stelle und zeigen Sie bei Bedarf Rest, Beitrag oder Summe.", "task": "Ändern Sie die Ziffern, die Stellenwerte und die markierte Position. Die Beispielzustände zeigen die Darstellungstechnik für beide Umwandlungsrichtungen.", "code": "import zusatz\n\nstellenwerte = [8, 4, 2, 1]\nziffern = [1, 1, 0, 1]\n\nzusatz.stellen_darstellen(\n    stellenwerte, ziffern,\n    titel=\"Binärzahl als Ziffernliste\", sekunden_warten=1\n)\n\n# Beispielzustand für Binär nach Dezimal.\nzusatz.stellen_darstellen(\n    stellenwerte, ziffern, aktuelle_position=1,\n    titel=\"Eine Stelle und ihren Beitrag zeigen\",\n    beitrag=4, summe=12, sekunden_warten=1\n)\n\n# Beispielzustand für Dezimal nach Binär.\nzusatz.stellen_darstellen(\n    stellenwerte, [1, 0, 0, 0], aktuelle_position=0,\n    titel=\"Einen Zwischenstand mit Rest zeigen\",\n    rest=5, sekunden_warten=1\n)\n", "help": "Rufen Sie <code>zusatz.stellen_darstellen</code> mit Ihren aktuellen Listen auf. <code>aktuelle_position</code> markiert die bearbeitete Stelle. Mit <code>rest</code>, <code>beitrag</code> und <code>summe</code> zeigen Sie passende Zwischenwerte. Die Beispiele geben keinen fertigen Umwandlungsalgorithmus vor."}};
+const demoVariant = demoVariants[new URLSearchParams(location.search).get('demo')];
+if (demoVariant) {
+    document.title = demoVariant.title + ' · Python';
+    document.querySelector('h1').textContent = demoVariant.title;
+    document.querySelector('.lead').textContent = demoVariant.lead;
+    document.querySelector('.lead + p').textContent = demoVariant.task;
+    editor.value = demoVariant.code;
+    document.querySelector('main > details').innerHTML = '<summary>Wie verwende ich das in meinem Projekt?</summary><p>' + demoVariant.help + '</p>';
+}
+
+const initialCode = editor.value;
+const run = document.querySelector('#run'), stop = document.querySelector('#stop');
+const status = document.querySelector('#status'), output = document.querySelector('#output');
+let worker = null, watchdog = null;
+function finish(message) {
+  if (worker) worker.terminate();
+  worker = null; clearTimeout(watchdog);
+  run.disabled = false; stop.disabled = true; status.textContent = message;
+}
+function draw(values, title, png = null) {
+  const chart = document.querySelector('#chart');
+  chart.replaceChildren();
+  if (png) {
+    const image = document.createElement('img');
+    image.src = 'data:image/png;base64,' + png;
+    image.alt = title + ': ' + values.join(', ');
+    chart.append(image);
+  }
+  document.querySelector('#values').textContent = values.length ? '[' + values.join(', ') + ']' : '';
+  chart.setAttribute('aria-label', title + ': ' + (values.length ? values.join(', ') : 'leere Liste'));
+}
+run.addEventListener('click', () => {
+  run.disabled = true; stop.disabled = true; output.textContent = '';
+  draw([], 'Warten auf die erste Darstellung …');
+  status.textContent = 'Python wird geladen …';
+  try {
+    const url = URL.createObjectURL(new Blob([document.querySelector('#python-worker').textContent], {type:'text/javascript'}));
+    worker = new Worker(url, {type:'module'}); URL.revokeObjectURL(url); stop.disabled = false;
+    worker.onmessage = ({data}) => {
+      if (data.type === 'frame') draw(data.values, data.title, data.png);
+      if (data.type === 'output') output.textContent += data.text.slice(0, 4000) + '\n';
+      if (data.type === 'status') status.textContent = data.text;
+      if (data.type === 'done') finish('Fertig. Sie können den Code ändern und erneut starten.');
+      if (data.type === 'error') {output.textContent += data.text; finish('Python meldet einen Fehler. Prüfen Sie die Ausgabe.');}
+    };
+    worker.onerror = event => {
+      output.textContent += event.message || 'Python konnte nicht geladen werden. Prüfen Sie Ihre Internetverbindung.';
+      finish('Start fehlgeschlagen. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.');
+    };
+    worker.postMessage({code:editor.value});
+    watchdog = setTimeout(() => finish('Nach drei Minuten gestoppt. Sie können erneut starten.'), 180000);
+  } catch (error) {output.textContent = String(error); finish('Python konnte nicht geladen werden. Prüfen Sie Internetverbindung und Zugriff auf cdn.jsdelivr.net.');}
+});
+stop.addEventListener('click', () => finish('Gestoppt. Beim nächsten Start beginnt Python neu.'));
+document.querySelector('#reset').addEventListener('click', () => {
+  finish('Beispiel zurückgesetzt.'); editor.value = initialCode; output.textContent = '';
+  draw([], 'Hier erscheint Ihre Liste.');
+});
+</script>
+</body>
+</html>
