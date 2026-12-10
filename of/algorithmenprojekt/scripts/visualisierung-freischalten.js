@@ -9,7 +9,7 @@
         1: ['binäre suche', 'binary search'],
         2: ['bubble sort'], 3: ['selection sort'], 4: ['insertion sort'],
         5: ['gnome sort'], 6: ['merge sort'], 7: ['quicksort', 'quick sort'],
-        8: ['zahlensysteme']
+        8: ['zahlensysteme', 'visualisieren']
     };
     const normalize = value => value.trim().toLocaleLowerCase('de-CH')
         .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue')
