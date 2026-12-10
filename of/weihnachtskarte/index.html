@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="de-CH">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Weihnachtskarte</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <body>
+    <header>
+      <div>
+        <h1>Weihnachtskarte</h1>
+        <p>
+          Gestalten Sie Ihre eigene Weihnachtskarte mit geometrischen Formen,
+          Farben und SVG-Code.
+        </p>
+      </div>
+      <div class="header-tabs">
+        <button
+          data-panel="colors"
+          aria-controls="colors"
+          aria-expanded="false"
+        >
+          Farben</button
+        ><button data-panel="web" aria-controls="web" aria-expanded="false">
+          Webentwicklung</button
+        ><button data-panel="right" aria-controls="right" aria-expanded="false">
+          Vektorgrafiken</button
+        ><button data-panel="left" aria-controls="left" aria-expanded="false">
+          Hintergrundbild</button
+        ><button
+          data-panel="transfer"
+          aria-controls="transfer"
+          aria-expanded="false"
+        >
+          Import und Export
+        </button>
+      </div>
+    </header>
+    <nav><span id="saved" role="status"></span></nav>
+    <main>
+      <div class="side-panel">
+        <aside id="tools" hidden>
+          <section id="colors" hidden>
+            <h2>Farben</h2>
+            <details>
+              <summary>Wie entstehen Bildschirmfarben?</summary>
+              <p>
+                Ein Bildschirm erzeugt Farben mit Licht in den Grundfarben Rot
+                (Red), Grün (Green) und Blau (Blue). Die englischen
+                Anfangsbuchstaben ergeben RGB. Unterschiedliche Intensitäten
+                dieser drei Farbkanäle ermöglichen Millionen von Farben.
+              </p>
+              <p>
+                Bei der üblichen 8-Bit-Darstellung hat jeder Kanal 256
+                Intensitätsstufen: dezimal 0 bis 255, hexadezimal 00 bis FF. Das
+                ergibt 256 × 256 × 256 = 16 777 216 mögliche
+                RGB-Farbkombinationen.
+              </p>
+            </details>
+            <details>
+              <summary>Additive Farbmischung</summary>
+              <p>
+                Je mehr Licht hinzugefügt wird, desto heller wird die
+                entstehende Farbe. Alle drei Grundfarben mit maximaler
+                Intensität ergeben Weiss. Ohne ausgesendetes Licht entsteht
+                Schwarz.
+              </p>
+              <svg
+                class="rgb-diagram"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 240 235"
+                role="img"
+                aria-labelledby="rgbTitle rgbDesc"
+              >
+                <title id="rgbTitle">
+                  Additive Mischung von rotem, grünem und blauem Licht
+                </title>
+                <desc id="rgbDesc">
+                  Rot und Grün ergeben Gelb, Grün und Blau Cyan, Rot und Blau
+                  Magenta. Alle drei zusammen ergeben Weiss.
+                </desc>
+                <defs>
+                  <clipPath id="rgbRed">
+                    <circle cx="85" cy="80" r="65" />
+                  </clipPath>
+                  <clipPath id="rgbGreen">
+                    <circle cx="155" cy="80" r="65" />
+                  </clipPath>
+                  <clipPath id="rgbBlue">
+                    <circle cx="120" cy="140" r="65" />
+                  </clipPath>
+                </defs>
+                <rect width="240" height="235" fill="#000000" />
+                <circle cx="85" cy="80" r="65" fill="#FF0000" />
+                <circle cx="155" cy="80" r="65" fill="#00FF00" />
+                <circle cx="120" cy="140" r="65" fill="#0000FF" />
+                <circle
+                  cx="85"
+                  cy="80"
+                  r="65"
+                  clip-path="url(#rgbGreen)"
+                  fill="#FFFF00"
+                />
+                <circle
+                  cx="155"
+                  cy="80"
+                  r="65"
+                  clip-path="url(#rgbBlue)"
+                  fill="#00FFFF"
+                />
+                <circle
+                  cx="120"
+                  cy="140"
+                  r="65"
+                  clip-path="url(#rgbRed)"
+                  fill="#FF00FF"
+                />
+                <g clip-path="url(#rgbRed)">
+                  <circle
+                    cx="155"
+                    cy="80"
+                    r="65"
+                    clip-path="url(#rgbBlue)"
+                    fill="#FFFFFF"
+                  />
+                </g>
+                <g font-family="sans-serif" font-size="12" text-anchor="middle">
+                  <text x="55" y="68" fill="white">Rot</text>
+                  <text x="185" y="68" fill="black">Grün</text>
+                  <text x="120" y="181" fill="white">Blau</text>
+                  <text x="120" y="52" fill="black">Gelb</text>
+                  <text x="77" y="126" fill="black">Magenta</text>
+                  <text x="164" y="126" fill="black">Cyan</text>
+                  <text x="120" y="104" fill="black">Weiss</text>
+                </g>
+              </svg>
+            </details>
+            <details>
+              <summary>Die wichtigsten RGB-Kombinationen</summary>
+              <table class="rgb-table">
+                <caption>
+                  R, G und B: Intensitäten in Hexadezimalschreibweise
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Farbe</th>
+                    <th scope="col">R</th>
+                    <th scope="col">G</th>
+                    <th scope="col">B</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">
+                      <span
+                        class="rgb-chip"
+                        style="background: #ff0000; color: #ffffff"
+                        >Rot</span
+                      >
+                    </th>
+                    <td><strong>FF</strong></td>
+                    <td>00</td>
+                    <td>00</td>
+                  </tr>
+                  <tr class="rgb-description">
+                    <td colspan="4"><code>#FF0000</code> · Nur Rot</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <span
+                        class="rgb-chip"
+                        style="background: #00ff00; color: #000000"
+                        >Grün</span
+                      >
+                    </th>
+                    <td>00</td>
+                    <td><strong>FF</strong></td>
+                    <td>00</td>
+                  </tr>
+                  <tr class="rgb-description">
+                    <td colspan="4">
+                      <code>#00FF00</code> · Nur Grün (SVG: lime)
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <span
+                        class="rgb-chip"
+                        style="background: #0000ff; color: #ffffff"
+                        >Blau</span
+                      >
+                    </th>
+                    <td>00</td>
+                    <td>00</td>
+                    <td><strong>FF</strong></td>
+                  </tr>
+                  <tr class="rgb-description">
+                    <td colspan="4"><code>#0000FF</code> · Nur Blau</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <span
+                        class="rgb-chip"
+                        style="background: #ffff00; color: #000000"
+                        >Gelb</span
+                      >
+                    </th>
+                    <td><strong>FF</strong></td>
+                    <td><strong>FF</strong></td>
+                    <td>00</td>
+                  </tr>
+                  <tr class="rgb-description">
+                    <td colspan="4"><code>#FFFF00</code> · Rot + Grün</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <span
+                        class="rgb-chip"
+                        style="background: #00ffff; color: #000000"
+                        >Cyan</span
+                      >
+                    </th>
+                    <td>00</td>
+                    <td><strong>FF</strong></td>
+                    <td><strong>FF</strong></td>
+                  </tr>
+                  <tr class="rgb-description">
+                    <td colspan="4"><code>#00FFFF</code> · Grün + Blau</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <span
+                        class="rgb-chip"
+                        style="background: #ff00ff; color: #000000"
+                        >Magenta</span
+                      >
+                    </th>
+                    <td><strong>FF</strong></td>
+                    <td>00</td>
+                    <td><strong>FF</strong></td>
+                  </tr>
+                  <tr class="rgb-description">
+                    <td colspan="4"><code>#FF00FF</code> · Rot + Blau</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <span
+                        class="rgb-chip"
+                        style="background: #ffffff; color: #000000"
+                        >Weiss</span
+                      >
+                    </th>
+                    <td><strong>FF</strong></td>
+                    <td><strong>FF</strong></td>
+                    <td><strong>FF</strong></td>
+                  </tr>
+                  <tr class="rgb-description">
+                    <td colspan="4">
+                      <code>#FFFFFF</code> · Alle Kanäle maximal
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <span
+                        class="rgb-chip"
+                        style="background: #c3c3c3; color: #000000"
+                        >Grau</span
+                      >
+                    </th>
+                    <td><strong>C3</strong></td>
+                    <td><strong>C3</strong></td>
+                    <td><strong>C3</strong></td>
+                  </tr>
+                  <tr class="rgb-description">
+                    <td colspan="4">
+                      <code>#C3C3C3</code> · Alle Kanäle gleich (195)
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <span
+                        class="rgb-chip"
+                        style="background: #000000; color: #ffffff"
+                        >Schwarz</span
+                      >
+                    </th>
+                    <td>00</td>
+                    <td>00</td>
+                    <td>00</td>
+                  </tr>
+                  <tr class="rgb-description">
+                    <td colspan="4"><code>#000000</code> · Alle Kanäle null</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>
+                Die RGB-Grundfarbe Grün mit maximaler Intensität hat den
+                Hex-Code #00FF00. In SVG lautet der Farbname lime. green
+                bezeichnet dagegen das dunklere Grün #008000.
+              </p>
+            </details>
+            <details>
+              <summary>RGB selbst mischen</summary>
+              <div id="rgbResult" aria-label="Gemischte Farbe"></div>
+              <label for="rgbR"
+                >Rot: <output id="rgbRValue" for="rgbR">255</output></label
+              >
+              <div class="rgb-channel-inputs">
+                <input id="rgbR" type="range" min="0" max="255" value="255" />
+                <div class="rgb-hex-field">
+                  <label for="rgbRHex">Hex</label
+                  ><input
+                    id="rgbRHex"
+                    class="rgb-channel-hex"
+                    type="text"
+                    maxlength="2"
+                    pattern="[0-9A-Fa-f]{1,2}"
+                    aria-label="Rot: Hex-Wert von 00 bis FF"
+                    title="Hex-Wert von 00 bis FF"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+              </div>
+              <label for="rgbG"
+                >Grün: <output id="rgbGValue" for="rgbG">215</output></label
+              >
+              <div class="rgb-channel-inputs">
+                <input id="rgbG" type="range" min="0" max="255" value="215" />
+                <div class="rgb-hex-field">
+                  <label for="rgbGHex">Hex</label
+                  ><input
+                    id="rgbGHex"
+                    class="rgb-channel-hex"
+                    type="text"
+                    maxlength="2"
+                    pattern="[0-9A-Fa-f]{1,2}"
+                    aria-label="Grün: Hex-Wert von 00 bis FF"
+                    title="Hex-Wert von 00 bis FF"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+              </div>
+              <label for="rgbB"
+                >Blau: <output id="rgbBValue" for="rgbB">0</output></label
+              >
+              <div class="rgb-channel-inputs">
+                <input id="rgbB" type="range" min="0" max="255" value="0" />
+                <div class="rgb-hex-field">
+                  <label for="rgbBHex">Hex</label
+                  ><input
+                    id="rgbBHex"
+                    class="rgb-channel-hex"
+                    type="text"
+                    maxlength="2"
+                    pattern="[0-9A-Fa-f]{1,2}"
+                    aria-label="Blau: Hex-Wert von 00 bis FF"
+                    title="Hex-Wert von 00 bis FF"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+              </div>
+              <label for="rgbCode">RGB-Code</label>
+              <div class="copy-field">
+                <input id="rgbCode" readonly /><button
+                  id="copyRgb"
+                  type="button"
+                  aria-label="RGB-Code kopieren"
+                >
+                  Kopieren
+                </button>
+              </div>
+              <label for="rgbHex">Hex-Code</label>
+              <div class="copy-field">
+                <input id="rgbHex" readonly /><button
+                  id="copyHex"
+                  type="button"
+                  aria-label="Hex-Code kopieren"
+                >
+                  Kopieren
+                </button>
+              </div>
+              <p id="rgbCopyStatus" role="status"></p>
+              <p>
+                Stellen Sie alle Kanäle auf 0 und erhöhen Sie anschliessend
+                einzelne Werte. Wie erzeugen Sie Gelb, Cyan, Magenta, Weiss und
+                verschiedene Grautöne?
+              </p>
+            </details>
+            <details>
+              <summary>Farbnamen, RGB und Hex-Codes verstehen</summary>
+              <p>
+                Eine Farbe kann auf verschiedene Arten angegeben werden. Diese
+                drei Schreibweisen beschreiben dieselbe Farbe:
+              </p>
+              <ul>
+                <li>Farbname: <code>gold</code></li>
+                <li>RGB: <code>rgb(255, 215, 0)</code></li>
+                <li>Hexadezimalwert: <code>#FFD700</code></li>
+              </ul>
+              <p>
+                R steht für Red (Rot), G für Green (Grün), B für Blue (Blau).
+                Jeder Farbkanal hat hier einen Wert von 0 bis 255. Ihre
+                Kombination ergibt die Farbe.
+              </p>
+              <p>
+                Ein sechsstelliger Hex-Code beschreibt dieselben drei
+                Lichtanteile der additiven Farbmischung: # RR GG BB (Rot, Grün,
+                Blau). Je zwei Zeichen gehören zu einem Kanal: 00 bis FF
+                entsprechen 0 bis 255.
+              </p>
+              <div class="hex-key">
+                <span>#</span><span>FF<small>Rot: 255</small></span
+                ><span>D7<small>Grün: 215</small></span
+                ><span>00<small>Blau: 0</small></span>
+              </div>
+            </details>
+            <p>Wählen Sie ein Farbfeld, um zu den Details zu springen.</p>
+            <div id="colorPalette" role="group" aria-label="Farbpalette"></div>
+            <p>
+              Verwenden Sie Farbnamen ohne Leerzeichen, Hex-Codes oder RGB-Werte
+              für fill und stroke.
+            </p>
+            <pre>
+&lt;circle cx="120" cy="65" r="30"
+  fill="Gold" stroke="#B22222" /&gt;</pre>
+            <label for="colorSearch">Farbe suchen</label
+            ><input
+              id="colorSearch"
+              type="search"
+              placeholder="Name, #FFD700 oder rgb"
+              autocomplete="off"
+            /><label for="colorCopyFormat">Beim Anklicken kopieren</label
+            ><select id="colorCopyFormat">
+              <option value="hex">Hex-Code</option>
+              <option value="name">SVG-Farbname</option>
+              <option value="rgb">RGB-Wert</option>
+            </select>
+            <p id="colorCount" role="status"></p>
+            <p id="colorStatus" role="status"></p>
+            <label for="colorValue"
+              >Ausgewählter Farbwert (auch manuell kopierbar)</label
+            ><input id="colorValue" readonly value="#FFD700" />
+            <div id="colorList"></div>
+            <p>Die Farbübersicht basiert auf der Farbreferenz von Trinket.</p>
+          </section>
+          <section id="right" hidden>
+            <h2>SVG-Hilfe</h2>
+            <p>
+              Die Beispiele zeigen vollständige SVG-Grafiken. Mit «Code
+              einfügen» übernehmen Sie nur die benötigten Elemente in Ihre
+              bestehende Weihnachtskarte. Das äussere SVG-Grundgerüst bleibt
+              erhalten.
+            </p>
+
+            <details class="debug-help">
+              <summary>
+                Fehlersuche – Warum funktioniert mein Code nicht?
+              </summary>
+              <p>
+                Diese Anwendung unterstützt eine Auswahl von SVG-Elementen und
+                Attributen. Verwenden Sie fill, stroke und stroke-width anstelle
+                des Attributs style. Beispiele aus dem Internet können hier
+                nicht unterstützte SVG-Funktionen enthalten.
+              </p>
+              <p>Grundsätzlich gültiges SVG, hier bewusst nicht unterstützt:</p>
+              <pre>
+&lt;circle cx="100" cy="100" r="30" style="fill: red;" /&gt;</pre>
+              <p>Empfohlen:</p>
+              <pre>&lt;circle cx="100" cy="100" r="30" fill="red" /&gt;</pre>
+              <p>
+                Syntaxfehler verhindern das korrekte Verarbeiten des SVG-Codes.
+                Bei logischen Fehlern ist der Code gültig, sieht aber anders aus
+                als erwartet. Die letzte gültige Vorschau bleibt bei einem
+                Fehler sichtbar.
+              </p>
+              <p>
+                <strong>Anführungszeichen (Syntax)</strong><br />Falsch /
+                Ursache:
+              </p>
+              <pre>&lt;circle r=30 /&gt;</pre>
+              <p>Richtig / Lösung:</p>
+              <pre>&lt;circle r=&quot;30&quot; /&gt;</pre>
+              <p>
+                <strong>Element schliessen (Syntax)</strong><br />Falsch /
+                Ursache:
+              </p>
+              <pre>
+&lt;circle cx=&quot;50&quot; cy=&quot;50&quot; r=&quot;30&quot;&gt;</pre>
+              <p>Richtig / Lösung:</p>
+              <pre>
+&lt;circle cx=&quot;50&quot; cy=&quot;50&quot; r=&quot;30&quot; /&gt;</pre>
+              <p>
+                <strong>Attributname (Logik)</strong><br />Falsch / Ursache:
+              </p>
+              <pre>&lt;circle radius=&quot;30&quot; /&gt;</pre>
+              <p>Richtig / Lösung:</p>
+              <pre>&lt;circle r=&quot;30&quot; /&gt;</pre>
+              <p>
+                <strong>Gross-/Kleinschreibung (Logik)</strong><br />Falsch /
+                Ursache:
+              </p>
+              <pre>&lt;svg viewbox=&quot;0 0 600 400&quot;&gt;</pre>
+              <p>Richtig / Lösung:</p>
+              <pre>&lt;svg viewBox=&quot;0 0 600 400&quot;&gt;</pre>
+              <p>
+                <strong>Sichtbarer Bereich (Logik)</strong><br />Falsch /
+                Ursache:
+              </p>
+              <pre>cx=&quot;900&quot; bei viewBox=&quot;0 0 600 400&quot;</pre>
+              <p>Richtig / Lösung:</p>
+              <pre>cx=&quot;300&quot; liegt innerhalb dieser viewBox</pre>
+              <p>
+                <strong>Linie ohne Kontur (Logik)</strong><br />Falsch /
+                Ursache:
+              </p>
+              <pre>&lt;line x2=&quot;100&quot; y2=&quot;100&quot; /&gt;</pre>
+              <p>Richtig / Lösung:</p>
+              <pre>
+&lt;line x2=&quot;100&quot; y2=&quot;100&quot; stroke=&quot;gold&quot; /&gt;</pre>
+              <p>
+                <strong>Unsichtbare Form (Logik)</strong><br />Falsch / Ursache:
+              </p>
+              <pre>&lt;circle r=&quot;30&quot; fill=&quot;none&quot; /&gt;</pre>
+              <p>Richtig / Lösung:</p>
+              <pre>
+&lt;circle r=&quot;30&quot; fill=&quot;none&quot; stroke=&quot;gold&quot; /&gt;</pre>
+              <p><strong>Überdeckung (Logik)</strong><br />Falsch / Ursache:</p>
+              <pre>Ein späteres grosses Rechteck verdeckt den Kreis.</pre>
+              <p>Richtig / Lösung:</p>
+              <pre>Stellen Sie den Kreis nach das Rechteck.</pre>
+              <p>
+                <strong>Ungültige Farbe (Logik)</strong><br />Falsch / Ursache:
+              </p>
+              <pre>fill=&quot;goold&quot;</pre>
+              <p>Richtig / Lösung:</p>
+              <pre>fill=&quot;gold&quot;</pre>
+              <p>
+                <strong>ID und Verweis (Logik)</strong><br />Falsch / Ursache:
+              </p>
+              <pre>
+id=&quot;stern&quot; zweimal oder href=&quot;#fehlt&quot;</pre>
+              <p>Richtig / Lösung:</p>
+              <pre>
+Jede ID einmal definieren; href=&quot;#stern&quot; muss passen.</pre>
+              <p>
+                <strong>Sonderzeichen (Syntax)</strong><br />Falsch / Ursache:
+              </p>
+              <pre>&lt;text&gt;Fest &amp; Freude&lt;/text&gt;</pre>
+              <p>Richtig / Lösung:</p>
+              <pre>&lt;text&gt;Fest &amp;amp; Freude&lt;/text&gt;</pre>
+              <p>
+                <strong>Verschachtelung (Syntax)</strong><br />Falsch / Ursache:
+              </p>
+              <pre>&lt;g&gt;&lt;text&gt;Fest&lt;/g&gt;&lt;/text&gt;</pre>
+              <p>Richtig / Lösung:</p>
+              <pre>&lt;g&gt;&lt;text&gt;Fest&lt;/text&gt;&lt;/g&gt;</pre>
+              <ol>
+                <li>Lesen Sie die Fehlermeldung.</li>
+                <li>Prüfen Sie die letzten Änderungen.</li>
+                <li>Kontrollieren Sie Tags und Anführungszeichen.</li>
+                <li>Prüfen Sie Koordinaten, Farben und Zeichenreihenfolge.</li>
+                <li>
+                  Kommentieren Sie einzelne Elemente testweise mit &lt;!-- …
+                  --&gt; aus. Kommentare dürfen keine weiteren Kommentare
+                  enthalten.
+                </li>
+                <li>Testen Sie schrittweise.</li>
+              </ol>
+            </details>
+            <div id="help"></div>
+          </section>
+          <section id="web" hidden>
+            <h2>Webentwicklung</h2>
+            <p>
+              Bei der Webentwicklung werden häufig drei Technologien verwendet:
+              HTML für die Struktur, CSS für die Gestaltung und JavaScript für
+              interaktive Funktionen. Bei dieser Aktivität bearbeiten Sie nur
+              SVG; das HTML, CSS und JavaScript der Anwendung müssen Sie nicht
+              verändern.
+            </p>
+            <details open>
+              <p>
+                HTML steht für Hypertext Markup Language und ist eine
+                Auszeichnungssprache. Mit HTML wird beschrieben, welche Inhalte
+                eine Webseite enthält und wie diese strukturiert sind.
+              </p>
+
+              <p>
+                Mithilfe von Tags werden beispielsweise Überschriften,
+                Textabsätze, Bilder und Links definiert. Viele Elemente besitzen
+                ein öffnendes und ein schliessendes Tag. Attribute geben
+                zusätzliche Eigenschaften eines Elements an.
+              </p>
+
+              <summary>HTML: Inhalt und Struktur</summary>
+              <p>
+                HTML ist eine Markup-Sprache. Das bedeutet, die Elemente werden
+                programmiert, aber sie können nur angezeigt werden und haben
+                keine Funktionalität.
+              </p>
+              <p>
+                Tags markieren Elemente auf der Webseite, z. B. Titel oder
+                Textparagraphen oder Links. Meist gibt es ein öffnendes und ein
+                schliessendes Tag. Attribute ergänzen Eigenschaften.
+              </p>
+              <pre>
+&lt;h1&gt;Meine Weihnachtskarte&lt;/h1&gt;
+&lt;p&gt;Ich wünsche Ihnen frohe Festtage!&lt;/p&gt;
+&lt;a href="https://example.org"&gt;Ein Link&lt;/a&gt;</pre>
+            </details>
+            <details>
+              <summary>CSS: Farben und Gestaltung</summary>
+              <p>
+                Auch CSS ist eine Programmiersprache. Sie dient dazu, Stile zu
+                definieren, also wie Elemente aussehen sollen.
+              </p>
+              <p>
+                CSS-Regeln beschreiben zum Beispiel, welche Schrift, Farbe und
+                Abstände.
+              </p>
+              <pre>
+h1 {
+  color: goldenrod;
+  font-size: 32px;
+}</pre>
+            </details>
+            <details>
+              <summary>SVG in HTML</summary>
+              <p>
+                SVG beschreibt eine Grafik mit geometrischen Formen und
+                Koordinaten. Sie können ein SVG-Element direkt in eine
+                HTML-Seite einbetten.
+              </p>
+              <pre>
+&lt;svg viewBox="0 0 600 400"&gt;
+  &lt;circle cx="300" cy="200"
+    r="60" fill="gold" /&gt;
+&lt;/svg&gt;</pre>
+              <p>
+                Sie bearbeiten hier im Editor ausschliesslich den SVG-Teil.
+                Nutzen Sie die Lasche «Vektorgrafiken», um Erklärungen zu den
+                einzelnen SVG-Elementen zu erhalten und Beispiele in den Code
+                einzufügen.
+              </p>
+            </details>
+          </section>
+
+          <section id="left" hidden>
+            <h2>Hintergrund</h2>
+            <p>Wählen Sie ein Bild oder laden Sie ein eigenes hoch.</p>
+            <div id="gallery"></div>
+            <label
+              >Eigenes Bild
+              <input
+                id="upload"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif" /></label
+            ><label
+              >Hintergrundtyp
+              <select id="mode">
+                <option value="image">Bild</option>
+                <option value="solid">Farbe</option>
+                <option value="gradient">Farbverlauf</option>
+                <option value="none">Transparent</option>
+              </select></label
+            >
+            <div class="background-colors">
+              <label
+                >Farbe 1 <input type="color" id="c1" value="#dcebf4" /></label
+              ><label
+                >Farbe 2 <input type="color" id="c2" value="#234b68"
+              /></label>
+            </div>
+            <label
+              >Format
+              <select id="format">
+                <option value="custom" disabled>
+                  Eigenes Format (viewBox)
+                </option>
+                <option value="600 400">Querformat</option>
+                <option value="400 600">Hochformat</option>
+                <option value="600 600">Quadratisch</option>
+              </select></label
+            ><a href="bilder/readme.txt">Bildquellen</a>
+          </section>
+          <section id="transfer" hidden>
+            <h2>Import und Export</h2>
+            <p>
+              Speichern Sie Ihre Weihnachtskarte als Projektdatei, wenn Sie
+              später daran weiterarbeiten möchten. Beim erneuten Öffnen werden
+              SVG-Code und Hintergrundeinstellungen wiederhergestellt. Öffnen
+              Sie die HTML-Projektdatei dazu hier in der Anwendung. Beim
+              direkten Öffnen im Browser wird nur der SVG-Teil gezeigt.
+            </p>
+            <ul>
+              <li>PNG: fertige Karte mit Hintergrund.</li>
+              <li>
+                SVG: skalierbare Grafik ohne separat gewählten Hintergrund.
+              </li>
+              <li>HTML-Projekt: speichern und später weiterbearbeiten.</li>
+            </ul>
+            <p>
+              Laden Sie Ihre gespeicherte HTML-Seite vom letzten Mal oder eine
+              SVG-Datei. Der SVG-Code wird zur Weiterarbeit übernommen.
+            </p>
+            <label
+              >Projekt öffnen
+              <input
+                id="importCard"
+                type="file"
+                accept=".html,.htm,.svg,text/html,image/svg+xml"
+            /></label>
+            <p id="importStatus" role="status"></p>
+            <h3>Ihre Karte speichern</h3>
+            <div class="actions">
+              <button id="png">PNG herunterladen</button
+              ><button id="svg">SVG ohne Hintergrund</button
+              ><button id="html">Projekt speichern (HTML)</button>
+            </div>
+            <p>
+              PNG enthält den Hintergrund. SVG enthält nur die Grafik. Die
+              HTML-Datei speichert zusätzlich Ihre Hintergrundeinstellungen für
+              die nächste Unterrichtsstunde.
+            </p>
+            <p>
+              Bei älteren HTML-Dateien kann nur der enthaltene SVG-Teil
+              wiederhergestellt werden.
+            </p>
+          </section>
+        </aside>
+      </div>
+      <section class="workspace">
+        <article>
+          <h2>SVG-Code</h2>
+          <div class="editor">
+            <pre id="numbers" aria-hidden="true"></pre>
+            <div class="codewrap">
+              <pre id="highlight" aria-hidden="true"></pre>
+              <textarea
+                id="code"
+                aria-label="SVG-Code"
+                spellcheck="false"
+                autocapitalize="off"
+                wrap="off"
+              ></textarea>
+            </div>
+          </div>
+          <button id="reset">Code zurücksetzen</button>
+          <p id="error" role="status"></p>
+        </article>
+        <article>
+          <h2>Vorschau</h2>
+          <p id="previewStatus" role="status"></p>
+          <div id="stage">
+            <img id="render" alt="Ihre Weihnachtskarte" /><canvas
+              id="grid"
+            ></canvas>
+          </div>
+          <div class="controls">
+            <label
+              ><input type="checkbox" id="showGrid" checked /> Raster
+              anzeigen</label
+            ><output id="coords">x: – · y: –</output>
+          </div>
+          <p>
+            PNG: bis zu dreifache Auflösung (max. 4096 Pixel). Das Raster wird
+            nicht exportiert.
+          </p>
+        </article>
+      </section>
+    </main>
+    <script src="script.js"></script>
+    <script src="colors.js"></script>
+  </body>
+</html>
